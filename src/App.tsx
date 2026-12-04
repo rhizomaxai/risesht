@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from './lib/api'
+import samilLogo from './assets/samil-logo.png'
 import { adminHeaders, clearAdminPassword, getAdminPassword, setAdminPassword } from './lib/admin'
 import { AddProjectForm } from './components/AddProjectForm'
 import { Project, ProjectCard } from './components/ProjectCard'
@@ -57,7 +58,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="삼일 데이터 놀이터 첫 화면"><span className="brand-mark">3</span><span>삼일 데이터 놀이터</span></a>
+        <a className="brand" href="#top" aria-label="삼일공업고등학교(RISE) 첫 화면"><img className="brand-logo" src={samilLogo} alt="" /><span>삼일공업고등학교(RISE)</span></a>
         <nav aria-label="주요 메뉴"><a href="#projects">학생 작품</a><a href="#about">소개</a></nav>
         <button className="header-button press" type="button" onClick={scrollToProjects}>작품 보러가기 <span aria-hidden="true">↗</span></button>
       </header>
