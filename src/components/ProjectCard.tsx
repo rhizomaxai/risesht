@@ -15,9 +15,11 @@ type ProjectCardProps = {
   project: Project
   /** 관리자 모드일 때만 넘겨준다. 없으면 삭제 버튼을 숨긴다. */
   onRemove?: (id: number) => void
+  /** 관리자 모드일 때만 넘겨준다. 없으면 편집 버튼을 숨긴다. */
+  onEdit?: (project: Project) => void
 }
 
-export function ProjectCard({ project, onRemove }: ProjectCardProps) {
+export function ProjectCard({ project, onRemove, onEdit }: ProjectCardProps) {
   const hasUrl = /^https?:\/\//i.test(project.url || '')
 
   function openProject() {
@@ -69,7 +71,12 @@ export function ProjectCard({ project, onRemove }: ProjectCardProps) {
             작품 살펴보기 <span aria-hidden="true">→</span>
           </button>
         )}
-        {onRemove && <button className="remove-button press" type="button" aria-label={`${project.title} 삭제`} onClick={() => onRemove(project.id)}>×</button>}
+        {(onEdit || onRemove) && (
+          <div className="card-admin-buttons">
+            {onEdit && <button className="remove-button edit-button press" type="button" aria-label={`${project.title} 편집`} title="편집" onClick={() => onEdit(project)}>✎</button>}
+            {onRemove && <button className="remove-button press" type="button" aria-label={`${project.title} 삭제`} title="삭제" onClick={() => onRemove(project.id)}>×</button>}
+          </div>
+        )}
       </div>
     </article>
   )

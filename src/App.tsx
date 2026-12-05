@@ -3,6 +3,7 @@ import { api } from './lib/api'
 import samilLogo from './assets/samil-logo.png'
 import { adminHeaders, clearAdminPassword, getAdminPassword, setAdminPassword } from './lib/admin'
 import { AddProjectForm } from './components/AddProjectForm'
+import { EditProjectDialog } from './components/EditProjectDialog'
 import { Project, ProjectCard } from './components/ProjectCard'
 
 function App() {
@@ -10,6 +11,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [isAdmin, setIsAdmin] = useState(() => getAdminPassword() !== '')
+  const [editing, setEditing] = useState<Project | null>(null)
 
   function login(password: string) {
     setAdminPassword(password)
@@ -19,6 +21,17 @@ function App() {
   function logout() {
     clearAdminPassword()
     setIsAdmin(false)
+    setEditing(null)
+  }
+
+  function saveEdited(updated: Project) {
+    setProjects((items) => items.map((item) => (item.id === updated.id ? updated : item)))
+    setEditing(null)
+  }
+
+  function editUnauthorized() {
+    logout()
+    window.alert('관리자 비밀번호가 맞지 않아 저장하지 못했어요. 아래 관리자 로그인에서 다시 로그인해 주세요.')
   }
 
   const loadProjects = useCallback(async () => {
@@ -84,9 +97,10 @@ function App() {
           {loading && <div className="state-card">작품들을 불러오고 있어요 <span>✦</span></div>}
           {error && <div className="state-card error-state"><p>{error}</p><button className="retry-button press" onClick={loadProjects}>다시 불러오기</button></div>}
           {!loading && !error && projects.length === 0 && <div className="state-card">아직 등록된 작품이 없어요. 첫 번째 데이터 이야기를 추가해 보세요! <span>🌱</span></div>}
-          {!loading && !error && projects.length > 0 && <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} onRemove={isAdmin ? removeProject : undefined} />)}</div>}
+          {!loading && !error && projects.length > 0 && <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} onRemove={isAdmin ? removeProject : undefined} onEdit={isAdmin ? setEditing : undefined} />)}</div>}
         </section>
 
+        {editing && <EditProjectDialog key={editing.id} project={editing} onSaved={saveEdited} onClose={() => setEditing(null)} onUnauthorized={editUnauthorized} />}
         <AddProjectForm onAdded={loadProjects} isAdmin={isAdmin} onLogin={login} onLogout={logout} />
         <section className="about" id="about"><p>삼일공업고등학교의 작은 관찰이<br /><strong>우리 학교의 내일</strong>을 바꿉니다.</p><span aria-hidden="true">✦</span></section>
       </main>

@@ -1,7 +1,7 @@
 """삼일 데이터 놀이터 API.
 
 - DATABASE_URL 이 있으면 Postgres(Supabase)를, 없으면 로컬 SQLite(DB_PATH)를 사용한다.
-- 작품 추가·삭제는 ADMIN_PASSWORD 와 같은 비밀번호를 X-Admin-Password 헤더로 보내야 한다.
+- 작품 추가·수정·삭제는 ADMIN_PASSWORD 와 같은 비밀번호를 X-Admin-Password 헤더로 보내야 한다.
 """
 import hmac
 import os
@@ -167,6 +167,20 @@ def create_project(project: ProjectInput):
                   "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *",
                   (project.title, project.description, project.category, project.accent, project.emoji, now_iso(), project.url),
                   ).fetchone()
+    return dict(row)
+
+
+@app.put("/api/projects/{project_id}", dependencies=[Depends(require_admin)])
+def update_project(project_id: int, project: ProjectInput):
+    ensure_db()
+    with get_db() as conn:
+        row = run(conn,
+                  "UPDATE projects SET title = ?, description = ?, category = ?, accent = ?, emoji = ?, url = ?, updated_at = ? "
+                  "WHERE id = ? RETURNING *",
+                  (project.title, project.description, project.category, project.accent, project.emoji, project.url, now_iso(), project_id),
+                  ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="작품을 찾을 수 없습니다.")
     return dict(row)
 
 
